@@ -1,0 +1,106 @@
+# agent-hooks configuration — every key, with its built-in default.
+#
+# Copy to ~/.config/agent-hooks/config.toml (or point AGENT_HOOKS_CONFIG at any path) and keep only the keys you
+# change. Unknown sections or keys, and values of the wrong type, are rejected: a guard then fails open and logs
+# the reason to <state_dir>/errors.jsonl. Paths accept ~, $HOME and ${HOME}; command arguments accept {pkg}
+# (this package's root). Regular expressions use Python syntax; in TOML, write them as '...' literal strings.
+
+[general]
+home = ""                # "" = $HOME. Used to expand ~ in payload paths and in this file.
+state_dir = ""           # "" = $XDG_STATE_HOME/agent-hooks, else ~/.local/state/agent-hooks
+error_log = true         # append each internal hook error (fail-open) to <state_dir>/errors.jsonl
+
+[task_continue]
+# A task record is a direct child .md of <workspace>/<control_dir>/<lane>/, where <workspace> is the nearest
+# folder at or above the session cwd that holds <control_dir>.
+control_dir = ".agent"
+lanes = ["tasks", "fixes"]
+extra_lane_dirs = []     # absolute lane directories searched from every workspace
+record_basename_pattern = '\d{6}-[A-Za-z0-9][A-Za-z0-9._-]*\.md'   # bare names a prompt may use for a record
+excluded_names = ["README.md", "index.md"]
+checklist_headings = ["Task Checklist", "Fix Checklist", "Checklist"]
+deferred_heading = "Deferred Issue Log"
+open_answers = ["", "—", "-", "–", "pending", "open", "tbd", "awaiting"]   # Answer cells that mean unanswered
+cover_markers = ["Parked", "Blocked", "Moved"]                            # `Parked: Q3` on an item covers it
+# Operator shorthand. Built-in words already cover execute/complete/continue/finish/implement/proceed/resume/
+# do/go/run/start/build/carry on/keep going, stop/pause/hold/halt/wait, and question cues (what/why/how/review).
+# A space inside a code matches optional whitespace ("#1 ft" matches "#1ft").
+exec_codes = []          # e.g. ["ct", "cc", "g"]: a first line that starts or ends with one is an execution request
+continue_codes = []      # e.g. ["cc", "c"]: a first line that starts with one continues earlier work
+stop_codes = []          # e.g. ["x"]: a first line that starts with one is an owner stop
+non_exec_codes = []      # e.g. ["r&a"]: anywhere in the first line, marks a question or review, never execution
+mark = "[task-continue]"
+stall_limit = 3          # refusals without progress in one owner turn before the next stop is allowed
+budget_seconds = 25.0    # whole-hook time budget; exceeding it allows the stop (logged fail-open)
+rule_reference = "The owner's task request is the go-ahead for its whole requested scope."
+
+[report_std_guard]
+standard = ""            # absolute path of the document standard; "" disables the guard
+markers = []             # strings that occur only in the standard; all must appear in one session's tool results
+exempt_prefixes = []     # path prefixes that are never report work (the standard's own tree, the doc tooling)
+report_dirs = ["report", "reports"]
+doc_extensions = [".docx", ".dotx", ".doc", ".odt", ".ott", ".fodt", ".rtf"]
+builder_pattern = '(^|/)build-?report[^/]*$'
+tool_pattern = '(build-?report|report-check\.py)'
+reason = "Report or controlled-document work is blocked until this session has read the governing standard {standard}. Read it now, including every section that applies to this job, then repeat this call."
+
+[shell_rc_guard]
+protected = ["~/.zshrc", "~/.bashrc", "/etc/zsh/zshrc"]
+reason = "Shell rc files are not edited by AI tools; put aliases, functions and environment settings in the include file your shell convention names."
+
+[walk_guard]
+guarded_roots = []       # e.g. ["/srv/ntfs"]; [] disables the guard
+allowed_roots = []       # e.g. ["/srv/ntfs/projects"]
+allowed_patterns = []    # e.g. ['^/srv/ntfs/logs/\d{4}/\d{2}/\d{2}(?:/|$)'] (dated leaf directories only)
+registry_file = ""       # optional text file: one more allowed root per line, # comments
+registry_min_depth = 2   # components below a guarded root a registry root needs (so the root itself never counts)
+aliases = []             # other spellings of a guarded root, e.g. a symlink such as "/media/ntfs"
+require_maxdepth_inside_allowed = true   # find inside an allowed root still needs -maxdepth
+reason = "Scope the walk to an allowed root and bound find with -maxdepth; never lsof +D a guarded root."
+
+[idea_containment]
+watched_prefix = ""      # e.g. "~/notes/info"; "" disables the reminder
+text = "Before creating a new file here, check that it belongs in this tree and not elsewhere."
+
+[sign_gate]
+gate = []                # e.g. ["python3", "{pkg}/tools/text-sign-gate.py", "--owner", "A. Operator"]; [] disables
+classifier = []          # optional: prints {"classification": "authorised"|"report-only"} for --classify-path F --scope ROOT
+extensions = [".pdf", ".md", ".docx", ".html", ".htm", ".txt"]
+deliverable_dirs = ["outbox", "report"]   # a written file is gated when one of these is a path component
+project_marker = ""      # a file that marks a project root; Stop is checked only there. "" = any directory
+state_dir = ""           # "" = <general.state_dir>/sign-gate
+owner_kinds = ["unsigned", "widget", "underscore", "date-blank"]   # owner finding kinds that block Stop
+gate_timeout_seconds = 150.0
+sign_hint = "Sign the owner field with your signing tool, then run the gate again."
+
+[fault_edit_check]
+receipts = ""            # "" = <general.state_dir>/fault-loop/receipts.jsonl
+baseline = ""            # "" = <general.state_dir>/fault-loop/edit-baseline.json
+occurrences = ""         # "" = <general.state_dir>/fault-loop/occurrences.jsonl
+class_key_pattern = '\bFC-\d{1,6}\b'
+unreceipted_class = "FC-1"          # the class "protected file changed without recall"
+receipt_max_age_hours = 4.0
+history_heading = "History"         # for history_only sets: keys count only in the file's last "## History"
+author_line_pattern = '^- (?:[^\x00-\x7f]\S* )?(?:\*\*)?Updated By:(?:\*\*)? (.*)$'
+recall_hint = "run your recall command for {path} from this session first (it writes the receipt), then record the class key in the change"
+# sets: no protected files by default. Each [[fault_edit_check.sets]] table adds one set (examples below; remove
+# the comment marks to use them). A set has name, paths (globs) and/or hook_configs, rung and history_only.
+# rung = 2: denied before the edit without a fresh receipt, and checked after it.
+# rung = 3: checked after the edit (PostToolUse warning) and by `sweep`.
+#
+# [[fault_edit_check.sets]]
+# name = "agent-context"
+# paths = ["~/ai/context.md"]
+# rung = 2
+# history_only = true
+#
+# [[fault_edit_check.sets]]
+# name = "registered-hooks"
+# hook_configs = ["~/.claude/settings.json", "~/.codex/hooks.json", "/etc/codex/hooks.json"]
+# rung = 2
+#
+# [[fault_edit_check.sets]]
+# name = "standards"
+# paths = ["~/ai/standards/*.md"]
+# rung = 3
+# history_only = true
