@@ -1,0 +1,53 @@
+{
+  "agent-hooks-shell-rc-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/shell-rc-guard.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "agent-hooks-walk-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/walk-guard.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "agent-hooks-report-std-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/report-std-guard.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "agent-hooks-task-continue": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/task-continue.py; exit 0'",
+        "timeout": 30
+      }
+    ]
+  }
+}

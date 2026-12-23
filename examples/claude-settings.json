@@ -1,0 +1,105 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/sign-gate-hook.py; exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/report-std-guard.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/shell-rc-guard.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/walk-guard.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/idea-containment.py; exit 0'",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/fault-edit-check.py pretool; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/fault-edit-check.py posttool; exit 0'",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/sign-gate-hook.py; exit 0'",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/task-continue.py; exit 0'",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/sign-gate-hook.py; exit 0'",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

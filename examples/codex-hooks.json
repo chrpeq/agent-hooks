@@ -1,0 +1,52 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/report-std-guard.py; exit 0'",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/shell-rc-guard.py; exit 0'",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/walk-guard.py; exit 0'",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/fault-edit-check.py pretool; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/fault-edit-check.py posttool; exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'python3 /opt/agent-hooks/hooks/task-continue.py; exit 0'",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

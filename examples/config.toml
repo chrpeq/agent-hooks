@@ -1,0 +1,52 @@
+# A filled-in configuration for one operator's workstation (all paths are examples).
+# Install: copy to ~/.config/agent-hooks/config.toml, adjust, then register the hooks (examples/*.json).
+
+[task_continue]
+control_dir = ".agent"
+lanes = ["tasks", "fixes"]
+exec_codes = ["cc", "go on"]
+continue_codes = ["cc"]
+stop_codes = ["x"]
+non_exec_codes = ["r&a"]
+
+[report_std_guard]
+standard = "~/standards/doc-style.md"
+markers = ["Before authoring a formal report", "Revision and issue status"]
+exempt_prefixes = ["~/standards/", "~/tools/doc/"]
+
+[shell_rc_guard]
+reason = "Aliases, functions and environment settings go only in /etc/zsh/aliases.zsh."
+
+[walk_guard]
+guarded_roots = ["/srv/ntfs"]
+allowed_roots = ["/srv/ntfs/projects"]
+allowed_patterns = ['^/srv/ntfs/Users/op/logs/\d{4}/\d{2}/\d{2}(?:/|$)']
+aliases = ["/media/ntfs"]
+reason = "On the read-write NTFS mount a recursive read walk writes metadata: scope it to /srv/ntfs/projects and bound find with -maxdepth."
+
+[idea_containment]
+watched_prefix = "~/notes/info"
+text = "Material about an unbuilt product belongs in ~/notes/ideas/<name>/; an existing application's material belongs in its own repository."
+
+[sign_gate]
+gate = ["python3", "{pkg}/tools/text-sign-gate.py", "--owner", "A. Operator"]
+deliverable_dirs = ["outbox", "report"]
+project_marker = "README.md"
+sign_hint = "Sign the field (for example `Signature: /s/ A. Operator`), then the gate re-runs on the next write."
+
+[[fault_edit_check.sets]]
+name = "agent-context"
+paths = ["~/ai/context.md"]
+rung = 2
+history_only = true
+
+[[fault_edit_check.sets]]
+name = "registered-hooks"
+hook_configs = ["~/.claude/settings.json", "~/.codex/hooks.json"]
+rung = 2
+
+[[fault_edit_check.sets]]
+name = "standards"
+paths = ["~/standards/*.md"]
+rung = 3
+history_only = true
